@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 GigaPub إعلان</title>
+<style>
+html, body { height:100%; margin:0; font-family:Arial,sans-serif; display:flex; justify-content:center; align-items:center; background:linear-gradient(to right,#4facfe,#00f2fe); }
+.container { width:90%; max-width:400px; height:400px; background:white; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.2); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; text-align:center; }
+h2 { margin-bottom:40px; color:#333; }
+button { padding:20px 50px; font-size:22px; border:none; border-radius:15px; background:linear-gradient(to right,#ff7e5f,#feb47b); color:white; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; }
+button:hover { transform:scale(1.05); box-shadow:0 8px 25px rgba(0,0,0,0.3); }
+#thanks { display:none; margin-top:20px; color:green; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>🎬 شاهد الإعلان الآن</h2>
+<button id="watchBtn" disabled>جارٍ التحميل...</button>
+<p id="thanks">✅ شكراً! تمت مشاهدة الإعلان</p>
+</div>
+
+<!-- سكربت GigaPub الاحتياطي -->
+<script data-project-id="1837">
+!function(){
+  var s=document.currentScript,p=s.getAttribute('data-project-id')||'default';
+  var d=['https://ad.gigapub.tech','https://ru-ad.gigapub.tech'],i=0,t,sc;
+  function l(){
+    sc=document.createElement('script');
+    sc.async=true;
+    sc.src=d[i]+'/script?id='+p;
+    clearTimeout(t);
+    t=setTimeout(function(){ sc.onload=sc.onerror=null; sc.src=''; if(++i<d.length)l(); },15000);
+    sc.onload=function(){clearTimeout(t)};
+    sc.onerror=function(){clearTimeout(t);if(++i<d.length)l()};
+    document.head.appendChild(sc);
+  }
+  l();
+}();
+</script>
+
+<script>
+const btn = document.getElementById('watchBtn');
+const thanks = document.getElementById('thanks');
+
+// التحقق من تحميل GigaPub
+const checkGiga = setInterval(() => {
+    if(window.showGiga){
+        clearInterval(checkGiga);
+        btn.disabled = false;
+        btn.innerText = 'شاهد';
+    }
+}, 500);
+
+btn.addEventListener('click', () => {
+    btn.disabled = true;
+    btn.innerText = 'جارٍ المشاهدة...';
+
+    window.showGiga()
+    .then(() => {
+        thanks.style.display = 'block';
+        btn.innerText = 'تمت المشاهدة';
+        if(window.Telegram?.WebApp) Telegram.WebApp.sendData('watched');
+    })
+    .catch(e => {
+        console.error('خطأ في عرض الإعلان:', e);
+        alert('حدث خطأ، حاول مرة أخرى.');
+        btn.disabled = false;
+        btn.innerText = 'شاهد';
+    });
+});
+</script>
+
+</body>
+</html>
